@@ -12,10 +12,11 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import signal
 import sys
 
-from . import engine, fees, hours, kalshi, kalshiws, notify, pmws, polymarket, report, scanner, trader
+from . import engine, fees, hours, kalshi, kalshiws, memtrim, notify, pmws, polymarket, report, scanner, trader
 
 
 def _log_to(path: str | None):
@@ -113,6 +114,9 @@ def cmd_run(a):
             else "Polymarket order updates: REST poll every 1 s")
         hours.start()               # venue hours: its own thread reads Kalshi's exchange status and schedule
         log(hours.describe())
+        if memtrim.start():         # freed heap back to the OS once a minute, own thread (memtrim.py)
+            log(f"Memory: malloc_trim every {memtrim.INTERVAL:g} s on its own thread · MALLOC_ARENA_MAX="
+                f"{os.environ.get('MALLOC_ARENA_MAX') or 'default (8 x cores)'}")
     # systemd stops the bot with SIGTERM: turn it into the Ctrl-C path so a resting quote is cancelled on the way out
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     log(f"Stop: Ctrl-C, or create a file named '{cfg.kill_file}' here. Ledger: {a.db}")

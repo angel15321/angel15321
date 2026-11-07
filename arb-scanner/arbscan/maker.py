@@ -38,7 +38,7 @@ import queue
 import time
 from dataclasses import dataclass, field
 
-from . import engine, hours, kalshi, polymarket
+from . import engine, hours, kalshi, memtrim, polymarket
 from .brokers import Fill, floor_to, max_price_within
 from .model import Contract
 
@@ -1119,7 +1119,8 @@ def stats_text() -> str:
            + _gap_text()
            + (" · modify OFF (cancel + post)" if not STATE.modify_ok else "")
            + (f" · NOT QUOTING: {hours.text()}" if hours.text() else "")
-           + (f" · PAUSED: {STATE.paused}" if STATE.paused else ""))
+           + (f" · PAUSED: {STATE.paused}" if STATE.paused else "")
+           + memtrim.text())
     STATE.stats = {k: 0 for k in s}
     STATE.guard_gap, STATE.gaps, STATE.lags = 0.0, [], []
     STATE.net = {k: 0.0 for k in STATE.net}
