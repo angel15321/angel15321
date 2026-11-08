@@ -66,7 +66,7 @@ def cmd_run(a):
         maker_in_play=(tuple(a.sports) if a.maker_in_play == "all" else a.maker_in_play or ()),
         maker_live_edge=a.maker_live_edge_c / 100, maker_live_quotes=a.maker_live_quotes,
         rescue=not a.no_rescue, rescue_edge=a.rescue_edge_c / 100, rescue_sell=a.rescue_sell_c / 100,
-        maker_horizon_h=a.maker_horizon_h, maker_max_qty=a.maker_max_qty, maker_quotes=a.maker_quotes,
+        maker_horizon_h=a.maker_horizon_h, maker_max_qty=a.maker_max_qty, maker_live_max_qty=a.maker_live_max_qty, maker_quotes=a.maker_quotes,
         scan_thread=not a.scan_inline)
     log = _log_to(a.log)
     try:
@@ -101,7 +101,9 @@ def cmd_run(a):
         + (f" · MAKER: up to {cfg.maker_quotes} post-only Polymarket bids (1/game), edge >= {cfg.maker_edge * 100:.1f} c/pair, hedge on Kalshi, "
            f"pre-game (<= {cfg.maker_horizon_h:g} h)"
            + (f" + IN-PLAY {', '.join(cfg.maker_in_play)} (edge >= {cfg.maker_live_edge * 100:.1f} c/pair, <= "
-              f"{cfg.maker_live_quotes} live quotes, pulled on any Kalshi tick against the hedge)" if cfg.maker_in_play else "")
+              f"{cfg.maker_live_quotes} live quotes"
+              + (f" of <= {cfg.maker_live_max_qty:g} contracts" if cfg.maker_live_max_qty else "")
+              + ", pulled on any Kalshi tick against the hedge)" if cfg.maker_in_play else "")
            + ", "
            f"re-price by modify <= every {cfg.maker_reprice:g}s, refresh {cfg.maker_ttl:g}s; taker arbs OFF" if cfg.maker else ""))
     if not _attach_feed(log) and cfg.live:
@@ -275,6 +277,8 @@ def main(argv=None):
     r.add_argument("--maker-quotes", type=int, default=3,
                    help="maker: quotes resting at once, one per game; the day's room is split across them (default 3)")
     r.add_argument("--maker-max-qty", type=float, default=0, help="maker: contracts per quote cap (default 0 = $ caps only)")
+    r.add_argument("--maker-live-max-qty", type=float, default=0,
+                   help="maker: contracts per quote cap on games in progress (default 0 = same as pre-game)")
     r.add_argument("--no-rescue", action="store_true",
                    help="do not watch held (unhedged) legs for a profitable late hedge / sell-back")
     r.add_argument("--rescue-edge-c", type=float, default=1.0,

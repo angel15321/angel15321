@@ -338,6 +338,9 @@ def price_pair(cfg, g, pm: Contract, k: Contract, budget: float, own, live: bool
         return None               # behind the best bid: it would only fill when the book is swept through us
     qty = math.floor(min(budget / (price + unit_k), k_size) + 1e-9)
     qty = min(qty, cfg.maker_max_qty) if cfg.maker_max_qty else qty
+    live_cap = getattr(cfg, "maker_live_max_qty", 0.0)
+    if live and live_cap:       # 11-07: in-play pick-offs are Kalshi jumps of 8-22 c a cancel cannot beat -> bound the size
+        qty = min(qty, live_cap)
     if qty < max(1.0, pm.min_size):
         return None
     edge = guaranteed - price - unit_k
