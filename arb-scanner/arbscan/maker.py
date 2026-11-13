@@ -346,6 +346,9 @@ def price_pair(cfg, g, pm: Contract, k: Contract, budget: float, own, live: bool
     edge = guaranteed - price - unit_k
     if edge < need - 1e-9:
         return None
+    max_edge = getattr(cfg, "maker_max_edge", 0.0)
+    if max_edge and edge > max_edge + 1e-9:
+        return None               # [11-12] #203 priced 61 c a pair: an edge that big is a mispairing, not an arb
     return Cand(f"{a.id}|{b.id}", g, pm, k, pm is a, guaranteed, middle, price, qty, ka, edge, live)
 
 

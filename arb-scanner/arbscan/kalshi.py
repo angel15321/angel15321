@@ -128,6 +128,14 @@ def fetch_books(tickers: list[str], rest: bool = True) -> dict[str, tuple[Book, 
     return out
 
 
+def ticker_day(tail: str) -> str:
+    """'26NOV10OKCPOR' -> '2026-11-10' (Kalshi dates a game by the US day it was scheduled); '' when unreadable."""
+    try:
+        return dt.datetime.strptime(tail[:7].title(), "%y%b%d").date().isoformat()
+    except ValueError:
+        return ""
+
+
 def fetch(horizon: dt.datetime, direct_member: bool = False, sport: str = "nfl") -> dict[str, Game]:
     fees = fee_models(direct_member, sport)
     games: dict[str, Game] = {}
@@ -149,7 +157,7 @@ def fetch(horizon: dt.datetime, direct_member: bool = False, sport: str = "nfl")
             start = (dt.datetime.fromisoformat(occ.replace("Z", "+00:00")) - dt.timedelta(hours=3)) if occ else None
             if start and start > horizon:
                 continue
-            new = Game(away, home, start, sport=sport)
+            new = Game(away, home, start, sport=sport, day=ticker_day(tail))
             g = games.setdefault(new.key, new)
             game_slug = f"{game_series}-{tail}".lower()
             g.links.setdefault(VENUE, f"https://kalshi.com/markets/{game_series.lower()}/{game_slug}")

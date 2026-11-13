@@ -142,7 +142,7 @@ class PolymarketUSParseTests(unittest.TestCase):
              "active": True, "closed": False, "feeCoefficient": 0.0695, "minimumTradeQty": 0.01,
              "orderPriceMinTickSize": 0.0025, "marketSides": [_side("kc", True, "away"), _side("den", False, "home")]}
         g, cs = polymarket.parse_event(self.EVENT, [m])
-        self.assertEqual(g.key, "KC@DEN")
+        self.assertEqual(g.key, "KC@DEN:2026-11-01")
         by = {x.ref["side"]: x for x in cs}
         # long = KC (away) wins -> home margin < 0; short = DEN wins
         self.assertEqual((by["long"].side, by["long"].line, by["long"].label), ("lt", 0.0, "KC ML"))

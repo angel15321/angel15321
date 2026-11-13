@@ -93,13 +93,17 @@ class Game:
     sport: str = "nfl"
     uid: str = ""             # unique key when names can repeat (tennis: the Polymarket event slug)
     live: bool | None = None  # the venue's own in-progress flag; None = judge by start time
+    day: str = ""             # US Eastern game date (YYYY-MM-DD); in the key so a back-to-back never merges two nights
 
     @property
     def key(self) -> str:
         if self.uid:
             return self.uid
         # NFL keeps its bare key; other leagues are prefixed (DEN@MIN can be an NFL and an NBA game the same night)
-        return f"{self.away}@{self.home}" if self.sport == "nfl" else f"{self.sport}:{self.away}@{self.home}"
+        k = f"{self.away}@{self.home}" if self.sport == "nfl" else f"{self.sport}:{self.away}@{self.home}"
+        # [11-12] #203: OKC @ POR on 11-10 AND 11-11 shared one key -> the live 11-10 Polymarket spread was "hedged" with the
+        # 11-11 Kalshi spread and both legs lost (-$8.12). The date keeps the two nights apart on both venues.
+        return f"{k}:{self.day}" if self.day else k
 
     @property
     def title(self) -> str:

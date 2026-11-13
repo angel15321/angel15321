@@ -50,7 +50,7 @@ class TeamTests(unittest.TestCase):
 class PolymarketNBATests(unittest.TestCase):
     def test_ml_spread_total(self):
         g, cs = polymarket.parse_event(EVENT, [ML, SPREAD, TOTAL], sport="nba")
-        self.assertEqual((g.key, g.sport), ("nba:OKC@CLE", "nba"))
+        self.assertEqual((g.key, g.sport), ("nba:OKC@CLE:2026-11-02", "nba"))   # 00:00Z = 19:00 ET 11-02
         by = {(x.kind, x.ref["side"]): x for x in cs}
         self.assertEqual((by[("ml", "long")].side, by[("ml", "long")].label), ("lt", "OKC ML"))
         # OKC (away) +10.5 = home margin < 10.5
@@ -78,7 +78,7 @@ class KalshiNBATests(unittest.TestCase):
                 mock.patch.object(kalshi, "fee_models", return_value={s: polymarket.poly_model({}) for s in mk}), \
                 mock.patch.object(kalshi, "fetch_books", return_value={}):
             games = kalshi.fetch(horizon, sport="nba")
-        g = games["nba:OKC@CLE"]
+        g = games["nba:OKC@CLE:2026-11-02"]
         self.assertEqual(g.start, dt.datetime(2026, 11, 3, 0, tzinfo=dt.timezone.utc))
         kinds = sorted((c.kind, c.side, c.ref["side"]) for c in g.contracts)
         self.assertEqual(kinds, [("ml", "gt", "no"), ("ml", "lt", "yes"), ("total", "gt", "yes"), ("total", "lt", "no")])

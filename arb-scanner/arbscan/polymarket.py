@@ -151,6 +151,21 @@ def _teams(event: dict, m: dict, sport: str = "nfl") -> tuple[str, str] | None:
     return (a, h) if a and h else None
 
 
+def event_day(e: dict, start: dt.datetime | None) -> str:
+    """US Eastern date of the game (= Kalshi's ticker date): from the start time, else the slug's trailing date."""
+    if start is not None:
+        try:
+            from zoneinfo import ZoneInfo
+            return start.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+        except Exception:
+            return (start - dt.timedelta(hours=5)).date().isoformat()
+    p = (e.get("slug") or "").split("-")
+    try:
+        return dt.date(int(p[-3]), int(p[-2]), int(p[-1])).isoformat()
+    except (ValueError, IndexError):
+        return ""
+
+
 def parse_event(e: dict, markets: list[dict], fee_override: float | None = None,
                 sport: str = "nfl") -> tuple[Game | None, list[Contract]]:
     """One event + its markets -> (Game, contracts without books)."""
@@ -187,7 +202,7 @@ def parse_event(e: dict, markets: list[dict], fee_override: float | None = None,
                 need = -ln
                 s_long, line = ("gt", need) if t == home else ("lt", -need)
         if g is None:
-            g = Game(away, home, start, sport=sport)
+            g = Game(away, home, start, sport=sport, day=event_day(e, start))
             g.links[VENUE] = f"https://polymarket.us/event/{e['slug']}"
         s_short = "lt" if s_long == "gt" else "gt"
         fee = poly_model(m, fee_override)

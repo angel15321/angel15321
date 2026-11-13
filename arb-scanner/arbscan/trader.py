@@ -128,6 +128,7 @@ class Config:
     maker_horizon_h: float = 24.0     # quote games starting within this many hours
     maker_max_qty: float = 0.0        # contracts per quote cap (0 = only the $ caps)
     maker_live_max_qty: float = 0.0   # contracts per quote cap on games IN PROGRESS (0 = same as pre-game)
+    maker_max_edge: float = 0.50      # [11-12] refuse a quote claiming more than this a pair (#203 claimed 61 c: a mispairing); 0 = off
     maker_max_rejects: int = 3        # Polymarket refusing this many quotes in a row pauses maker mode
     maker_quotes: int = 3             # quotes resting at once (one per game); the day room is split across them
     # held-leg watcher (rescue.py): a one-sided position is closed as soon as it can be closed at a profit

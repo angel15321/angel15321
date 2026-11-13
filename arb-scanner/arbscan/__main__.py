@@ -67,6 +67,7 @@ def cmd_run(a):
         maker_live_edge=a.maker_live_edge_c / 100, maker_live_quotes=a.maker_live_quotes,
         rescue=not a.no_rescue, rescue_edge=a.rescue_edge_c / 100, rescue_sell=a.rescue_sell_c / 100,
         maker_horizon_h=a.maker_horizon_h, maker_max_qty=a.maker_max_qty, maker_live_max_qty=a.maker_live_max_qty, maker_quotes=a.maker_quotes,
+        maker_max_edge=a.maker_max_edge_c / 100,
         scan_thread=not a.scan_inline)
     log = _log_to(a.log)
     try:
@@ -279,6 +280,10 @@ def main(argv=None):
     r.add_argument("--maker-max-qty", type=float, default=0, help="maker: contracts per quote cap (default 0 = $ caps only)")
     r.add_argument("--maker-live-max-qty", type=float, default=0,
                    help="maker: contracts per quote cap on games in progress (default 0 = same as pre-game)")
+    r.add_argument("--maker-max-edge-c", type=float, default=50.0,
+                   help="maker: never quote a pair claiming more than this many cents after fees -- that is a mispairing "
+                        "(11-11 #203 OKC@POR: 61 c, both legs lost); late in-play stale books quote 15-45 c and stay allowed; "
+                        "0 = off (default 50)")
     r.add_argument("--no-rescue", action="store_true",
                    help="do not watch held (unhedged) legs for a profitable late hedge / sell-back")
     r.add_argument("--rescue-edge-c", type=float, default=1.0,

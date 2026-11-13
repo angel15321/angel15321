@@ -47,7 +47,7 @@ def snapshot(days: float = 8, poly_fee: float | None = None, kalshi_direct: bool
     # Polymarket first: its kickoff times are exact; Kalshi's are estimated.
     for name in [n for n in results if n.startswith("Polymarket")] + [n for n in results if n.startswith("Kalshi")]:
         for key, g in results.get(name, {}).items():
-            m = merged.setdefault(key, Game(g.away, g.home, g.start, sport=g.sport))
+            m = merged.setdefault(key, Game(g.away, g.home, g.start, sport=g.sport, day=g.day))
             if m.start is None:
                 m.start = g.start
             m.links.update(g.links)
