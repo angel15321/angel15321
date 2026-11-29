@@ -40,11 +40,13 @@ BULLET = ParagraphStyle("bullet", parent=BODY, leftIndent=14, bulletIndent=4)
 class Doc:
     """Tiny flowing-layout engine on a reportlab canvas with AcroForm fields."""
 
-    def __init__(self, stream, title, total_pages=None, footer=True, printable=False):
+    def __init__(self, stream, title, total_pages=None, footer=True, printable=False,
+                 company=COMPANY):
+        self.company = company
         self.printable = printable  # True: plain lines/boxes for handwriting, no form fields
         self.c = canvas.Canvas(stream, pagesize=letter)
         self.c.setTitle(title)
-        self.c.setAuthor(COMPANY)
+        self.c.setAuthor(company)
         self.title = title
         self.total = total_pages
         self.footer = footer
@@ -58,7 +60,7 @@ class Doc:
         self.y = TOP
         c.setFillColor(ACCENT)
         c.setFont("Helvetica-Bold", 8)
-        c.drawString(LM, PAGE_H - 34, COMPANY)
+        c.drawString(LM, PAGE_H - 34, self.company)
         c.setFont("Helvetica", 8)
         c.drawRightString(PAGE_W - RM, PAGE_H - 34, self.title)
         c.setStrokeColor(ACCENT)

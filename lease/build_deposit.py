@@ -10,9 +10,14 @@ import io
 import os
 import sys
 
+# Deposit forms are for the other property, owned by a different LLC.
+# No address or phone is printed: those are written in by hand each time.
+DEP_COMPANY = "HIDALGO PROPERTY MANAGEMENT"
+DEP_COMPANY_NAME = "Hidalgo Property Management"
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_lease import (  # noqa: E402
-    ACCENT, BODY, BODY_SMALL, BULLET, COMPANY, COMPANY_ADDR, COMPANY_NAME, COMPANY_PHONE,
+    ACCENT, BODY, BODY_SMALL, BULLET,
     LM, OUT_DIR, PAGE_W, TEXT_W, Doc, HexColor, Paragraph, black,
 )
 
@@ -48,7 +53,9 @@ def statement(d: Doc):
     title(d, "SECURITY DEPOSIT RETURN — ITEMIZED STATEMENT",
           "Arizona Residential Landlord and Tenant Act, A.R.S. § 33-1321")
 
-    d.para(f"<b>From:</b> {COMPANY_NAME}, {COMPANY_ADDR} • {COMPANY_PHONE}", after=6)
+    d.para(f"<b>From:</b> {DEP_COMPANY_NAME}", after=4)
+    d.row([("Return mailing address:", "ll_addr", None)])
+    d.row([("Phone:", "ll_phone", 150), ("Email:", "ll_email", None)])
     d.row([("Date of this statement:", "st_date", 110)])
 
     d.section("1. Tenant and Property")
@@ -119,11 +126,11 @@ def statement(d: Doc):
     d.row([("Sent by:", None, 60), ("[]", "refund_how", "Check #"), ("", "check_no", 90),
            ("[]", "refund_how", "Other:"), ("", "refund_other", None)], x0=LM + 24)
     d.row([("[]", "res", "AMOUNT OWED BY TENANT of $"), ("", "owed_amt", 100)], after=3)
-    d.row([("Please pay by (date):", "owed_due", 100), ("to Landlord at the address above.", None, None)],
+    d.row([("Please pay by (date):", "owed_due", 100), ("to Landlord at the return address above.", None, None)],
           x0=LM + 24)
     d.para("If deductions are more than the deposits, the balance is owed by Tenant under the Lease. "
            "Questions or disagreements about this statement should be sent to Landlord in writing at "
-           "the address above.", BODY_SMALL, after=2)
+           "the return mailing address above.", BODY_SMALL, after=2)
 
     d.section("5. Supporting Documents Attached")
     d.row([("[]", "att", "Move-In / Move-Out Condition Form"), ("[]", "att", "Move-out photos"),
@@ -137,7 +144,7 @@ def statement(d: Doc):
     d.row([("[]", "sent", "Hand delivered"), ("[]", "sent", "Email (if Tenant agreed):"),
            ("", "sent_email", None)])
     d.space(2)
-    d.signature_block("Landlord / Authorized Agent of " + COMPANY_NAME, "sig_l")
+    d.signature_block("Landlord / Authorized Agent of " + DEP_COMPANY_NAME, "sig_l")
     d.para("<b>Tenant receipt</b> (only if delivered in person) — signing confirms receipt, not "
            "agreement:", BODY_SMALL, after=0)
     d.signature_block("Tenant", "sig_t")
@@ -228,7 +235,8 @@ def guide(d: Doc):
 
 def build(path, fn, doc_title, printable=False):
     def render(stream, total):
-        d = Doc(stream, doc_title, total_pages=total, footer=False, printable=printable)
+        d = Doc(stream, doc_title, total_pages=total, footer=False, printable=printable,
+                company=DEP_COMPANY)
         fn(d)
         d.finish()
         return d.page
