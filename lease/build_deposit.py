@@ -12,8 +12,8 @@ import sys
 
 # Deposit forms are for the other property, owned by a different LLC.
 # Only the phone number is printed; no address.
-DEP_COMPANY = "HIDALGO PROPERTY MANAGEMENT"
-DEP_COMPANY_NAME = "Hidalgo Property Management"
+DEP_COMPANY = "HIDALGO PROPERTY MANAGEMENT LLC"
+DEP_COMPANY_NAME = "Hidalgo Property Management LLC"
 DEP_PHONE = "(480) 318-2379"
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
